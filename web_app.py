@@ -1,5 +1,5 @@
 
-from fastapi import FastAPI, Request, Form, HTTPException
+from fastapi import FastAPI, Request, Form, HTTPException, Query
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
@@ -190,10 +190,23 @@ def delete_movie(movie_id: int):
 
 
 @app.get("/api/movies")
-def get_movies():
+def get_movies(sort: str = "id"):
     #　映画一覧を取得するAPI
 
+    # 並び替え条件を確認
+    sort_options = [
+        "id",
+        "year_asc",
+        "year_desc",
+        "rating_desc"
+    ]
+
+    if sort not in sort_options:
+        sort = "id"
+
     movies = database.get_all_movies()
+
+    movies = database.sort_movies(movies, sort)
 
     return [dict(movie) for movie in movies]
 
@@ -210,6 +223,32 @@ def get_movie(movie_id: int):
         )
 
     return dict(movie)
+
+
+# 映画検索API
+@app.get("/api/movies/search")
+def search_movies_api(
+    keyword: str = Query(
+        ...,
+        min_length=1,
+        max_length=100
+    )
+):
+    # 検索キーワードの前後の空白を削除
+    keyword = keyword.strip()
+
+    # 空白だけの場合はエラー
+    if not keyword:
+        raise HTTPException(
+            status_code=400,
+            detail="検索キーワードを入力してください。"
+        )
+
+    # 映画を検索
+    movies = database.search_movies(keyword)
+
+    # JSON形式で返す
+    return [dict(movie) for movie in movies]
 
 
 @app.post(

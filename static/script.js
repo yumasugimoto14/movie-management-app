@@ -4,7 +4,11 @@
 // =====================================
 async function getMovies() {
     try {
-        const response = await fetch("/api/movies");
+        const sortOrder = document.getElementById("sort-order").value;
+
+        const response = await fetch(
+            `/api/movies?sort=${sortOrder}`
+        );
 
         if (!response.ok) {
             throw new Error("映画の取得に失敗しました");
@@ -21,6 +25,15 @@ async function getMovies() {
         movieList.textContent = "映画情報を取得できませんでした。";
     }
 }
+
+
+// 並び替え条件が変更されたとき
+document.getElementById("sort-order").addEventListener(
+    "change",
+    function () {
+        getMovies();
+    }
+);
 
 
 // =====================================
@@ -60,7 +73,9 @@ function displayMovies(movies) {
 
         // 評価
         const rating = document.createElement("p");
-        rating.textContent = "評価：" + movie.rating + " / 5";
+        const stars = "★".repeat(movie.rating);
+        const emptyStars = "☆".repeat(5 - movie.rating);
+        rating.textContent = "評価：" + stars + emptyStars;
 
         // 編集ボタン
         const editButton = document.createElement("button");

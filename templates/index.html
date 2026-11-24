@@ -84,6 +84,18 @@
         <section>
             <h2>登録済みの映画一覧</h2>
 
+            <!-- 並び替え -->
+            <div>
+                <label for="sort-order">並び替え：</label>
+
+                <select id="sort-order">
+                    <option value="id">登録順</option>
+                    <option value="year_desc">公開年が新しい順</option>
+                    <option value="year_asc">公開年が古い順</option>
+                    <option value="rating_desc">評価が高い順</option>
+                </select>
+            </div>
+
             <div id="movie-list">
                 <!-- JavaScriptで映画情報を表示する -->
             </div>
