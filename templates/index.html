@@ -80,6 +80,27 @@
             <p id="message"></p>
         </section>
 
+        <section class="tmdb-search">
+            <h2>外部映画検索</h2>
+
+            <form id="tmdb-search-form">
+                <input
+                    type="text"
+                    id="tmdb-search-input"
+                    placeholder="映画タイトルを入力してください"
+                    required
+                >
+
+                <button type="submit">
+                    検索
+                </button>
+            </form>
+
+            <div id="tmdb-search-results">
+                <!-- 検索結果を表示する場所 -->
+            </div>
+        </section>
+
         <!-- 映画一覧 -->
         <section>
             <h2>登録済みの映画一覧</h2>
@@ -149,6 +170,7 @@
     </main>
 
     <!-- JavaScriptの読み込み -->
+    <script src="/static/tmdb.js" defer></script>
     <script src="/static/script.js"></script>
 </body>
 </html>

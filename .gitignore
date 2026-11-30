@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *.pyc
 
+# environment
+.env
+
 # Virtual environment
 venv/
 .venv/

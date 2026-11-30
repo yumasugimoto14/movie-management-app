@@ -286,6 +286,63 @@ async function deleteMovie(movieId) {
 
 
 // =====================================
+// TMDBから取得した映画の登録（POST）
+// =====================================
+
+async function registerTMDBMovie(movie) {
+
+    // TMDBの検索結果から登録用データを作成
+    const movieData = {
+        tmdb_id: movie.tmdb_id ?? movie.id,
+        title: movie.title,
+        year: movie.release_date
+            ? Number(movie.release_date.substring(0, 4))
+            : null,
+        overview: movie.overview || "",
+        poster_path: movie.poster_path || null
+    };
+
+    try {
+        const response = await fetch("/api/movies/from-tmdb", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(movieData)
+        });
+
+        // レスポンスのJSONを取得
+        const result = await response.json();
+
+        // 重複登録の場合
+        if (response.status === 409) {
+            alert("この映画はすでに登録されています。");
+            return;
+        }
+
+        // エラーが発生した場合
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "映画の登録に失敗しました。"
+            );
+        }
+
+        // 登録成功
+        alert("映画を登録しました。");
+
+        // 映画一覧を更新
+        await getMovies();
+
+    } catch (error) {
+
+        console.error("エラーが発生しました：", error);
+
+        alert(error.message);
+    }
+}
+
+
+// =====================================
 // 最初に映画一覧を取得する
 // =====================================
 

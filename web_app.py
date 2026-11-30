@@ -5,8 +5,13 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from fastapi import status
+from typing import Optional
 
 import database
+import tmdb
+import httpx
+import sqlite3
+import json
 
 
 # FastAPIアプリケーションを作成
@@ -27,6 +32,13 @@ class MovieCreate(BaseModel):
     genre: str
     year: int = Field(ge=1888, le=2100)
     rating: int = Field(ge=1, le=5)
+
+class TMDBMovieRequest(BaseModel):
+    tmdb_id: int
+    title: str
+    year: Optional[int] = None
+    overview: Optional[str] = None
+    poster_path: Optional[str] = None
 
 
 def validate_movie_input(title, director, year, rating):
@@ -314,4 +326,93 @@ def delete_movie_api(movie_id: int):
             status_code=404,
             detail="映画が見つかりません。"
         )
-    
+
+
+@app.get("/api/tmdb/search")
+def search_external_movies(
+    q: str = Query(..., min_length=1, max_length=100)
+):
+    # 入力値の前後の空白を削除
+    keyword = q.strip()
+
+    # 空白だけの場合はエラー
+    if not keyword:
+        raise HTTPException(
+            status_code=400,
+            detail="検索キーワードを入力してください。"
+        )
+
+    try:
+        # TMDB APIを呼び出す
+        movies = tmdb.search_tmdb_movies(keyword)
+
+        # 検索結果を返す
+        return {
+            "results": movies
+        }
+
+    except RuntimeError:
+        raise HTTPException(
+            status_code=500,
+            detail="TMDBのAPI設定に問題があります。"
+        )
+
+    except httpx.TimeoutException:
+        raise HTTPException(
+            status_code=504,
+            detail="TMDB APIからの応答がタイムアウトしました。"
+        )
+
+    except httpx.HTTPStatusError:
+        raise HTTPException(
+            status_code=502,
+            detail="TMDB APIから正常な応答を取得できませんでした。"
+        )
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=502,
+            detail="TMDB APIとの通信に失敗しました。"
+        )
+
+    except json.JSONDecodeError:
+        raise HTTPException(
+            status_code=502,
+            detail="TMDB APIからの不正なJSONデータが返されました。"
+        )
+
+
+@app.post(
+        "/api/movies/from-tmdb",
+        status_code=status.HTTP_201_CREATED
+)
+def create_movie_from_tmdb(movie: TMDBMovieRequest):
+
+    movie_id = database.add_movie_from_tmdb(
+        movie.tmdb_id,
+        movie.title,
+        movie.year,
+        movie.overview,
+        movie.poster_path
+    )
+
+    # 重複登録の場合
+    if movie_id is None:
+        raise HTTPException(
+            status_code=409,
+            detail="この映画はすでに登録されています。"
+        )
+
+    # 登録した映画情報を取得
+    saved_movie = database.get_movie_by_id(movie_id)
+
+    if saved_movie is None:
+        raise HTTPException(
+            status_code=500,
+            detail="登録した映画情報を取得できませんでした。"
+        )
+
+    return {
+        "message": "映画を登録しました。",
+        "movie": dict(saved_movie)
+    }

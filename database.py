@@ -30,7 +30,10 @@ def initialize_database():
                 genre TEXT,
                 year INTEGER,
                 rating INTEGER NOT NULL DEFAULT 3
-                    CHECK (rating BETWEEN 1 AND 5)
+                    CHECK (rating BETWEEN 1 AND 5),
+                tmdb_id INTEGER UNIQUE,
+                overview TEXT,
+                poster_path TEXT
             )
         """)
 
@@ -45,6 +48,33 @@ def initialize_database():
                 ADD COLUMN rating INTEGER NOT NULL DEFAULT 3
                 CHECK (rating BETWEEN 1 AND 5)
             """)
+
+        # 既存のテーブルにtmdb_idカラムがあるか確認
+        if "tmdb_id" not in columns:
+            cursor.execute("""
+                ALTER TABLE movies
+                ADD COLUMN tmdb_id INTEGER
+            """)
+
+        # overviewカラムがあるか確認
+        if "overview" not in columns:
+            cursor.execute("""
+                ALTER TABLE movies
+                ADD COLUMN overview TEXT
+            """)
+
+        # poster_pathカラムがあるか確認
+        if "poster_path" not in columns:
+            cursor.execute("""
+                ALTER TABLE movies
+                ADD COLUMN poster_path TEXT
+            """)
+
+        cursor.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS
+            idx_movies_tmdb_id
+            ON movies(tmdb_id)
+        """)
 
         #　変更を確定
         conn.commit()
@@ -76,6 +106,55 @@ def add_movie(title, director, genre, year, rating):
         conn.commit()
 
         return movie_id
+
+    finally:
+        conn.close()
+
+
+def add_movie_from_tmdb(tmdb_id, title, year, overview, poster_path):
+    # TMDBから取得した映画情報をデータベースに登録する
+    conn = get_connection()
+
+    try:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            INSERT INTO movies (
+                title,
+                director,
+                genre,
+                year,
+                rating,
+                tmdb_id,
+                overview,
+                poster_path
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                title,
+                "不明",
+                None,
+                year,
+                3,
+                tmdb_id,
+                overview,
+                poster_path
+            )
+        )
+
+        # 登録したデータのIDを取得
+        movie_id = cursor.lastrowid
+
+        # 登録内容を確定
+        conn.commit()
+
+        return movie_id
+
+    except sqlite3.IntegrityError:
+        # UNIQUE制約などに違反した場合
+        return None
 
     finally:
         conn.close()
