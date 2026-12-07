@@ -110,56 +110,6 @@ function displayMovies(movies) {
 
 
 // =====================================
-// 映画の新規登録（POST）
-// =====================================
-
-const movieForm = document.getElementById("movie-form");
-
-movieForm.addEventListener("submit", async function(event) {
-
-    // 通常のフォーム送信を防ぐ
-    event.preventDefault();
-
-    // 入力された映画情報を取得
-    const movieData = {
-        title: document.getElementById("title").value.trim(),
-        director: document.getElementById("director").value.trim(),
-        genre: document.getElementById("genre").value.trim(),
-        year: Number(document.getElementById("year").value),
-        rating: Number(document.getElementById("rating").value)
-    };
-
-    const message = document.getElementById("message");
-
-    try {
-        const response = await fetch("/api/movies", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(movieData)
-        });
-
-        if (!response.ok) {
-            throw new Error("映画の登録に失敗しました");
-        }
-
-        message.textContent = "映画を登録しました。";
-
-        // フォームをリセット
-        movieForm.reset();
-
-        // 映画一覧を更新
-        await getMovies();
-
-    } catch (error) {
-        message.textContent = error.message;
-        console.error("エラーが発生しました：", error);
-    }
-});
-
-
-// =====================================
 // 映画情報を編集フォームに表示する
 // =====================================
 

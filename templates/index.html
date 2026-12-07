@@ -16,69 +16,6 @@
     </header>
 
     <main>
-        <!-- 映画登録フォーム -->
-        <section>
-            <h2>映画を新規登録</h2>
-
-            <form id="movie-form">
-                <div>
-                    <label for="title">タイトル</label>
-                    <input
-                        type="text"
-                        id="title"
-                        name="title"
-                        required
-                    >
-                </div>
-
-                <div>
-                    <label for="director">監督</label>
-                    <input
-                        type="text"
-                        id="director"
-                        name="director"
-                        required
-                    >
-                </div>
-
-                <div>
-                    <label for="genre">ジャンル</label>
-                    <input
-                        type="text"
-                        id="genre"
-                        name="genre"
-                        required
-                    >
-                </div>
-
-                <div>
-                    <label for="year">公開年</label>
-                    <input
-                        type="number"
-                        id="year"
-                        name="year"
-                        required
-                    >
-                </div>
-
-                <div>
-                    <label for="rating">評価（1〜5）</label>
-                    <input
-                        type="number"
-                        id="rating"
-                        name="rating"
-                        min="1"
-                        max="5"
-                        required
-                    >
-                </div>
-
-                <button type="submit">映画を登録</button>
-            </form>
-
-            <!-- 登録結果・エラーメッセージ -->
-            <p id="message"></p>
-        </section>
 
         <section class="tmdb-search">
             <h2>外部映画検索</h2>
@@ -131,26 +68,6 @@
                 <input type="hidden" id="edit-id">
 
                 <div>
-                    <label for="edit-title">タイトル</label>
-                    <input type="text" id="edit-title" required>
-                </div>
-
-                <div>
-                    <label for="edit-director">監督</label>
-                    <input type="text" id="edit-director" required>
-                </div>
-
-                <div>
-                    <label for="edit-genre">ジャンル</label>
-                    <input type="text" id="edit-genre" required>
-                </div>
-
-                <div>
-                    <label for="edit-year">公開年</label>
-                    <input type="number" id="edit-year" required>
-                </div>
-
-                <div>
                     <label for="edit-rating">評価</label>
                     <input
                         type="number"
@@ -171,6 +88,6 @@
 
     <!-- JavaScriptの読み込み -->
     <script src="/static/tmdb.js" defer></script>
-    <script src="/static/script.js"></script>
+    <script src="/static/script.js" defer></script>
 </body>
 </html>

@@ -41,27 +41,9 @@ class TMDBMovieRequest(BaseModel):
     poster_path: Optional[str] = None
 
 
-def validate_movie_input(title, director, year, rating):
-    #映画の入力値を検証する
+def validate_rating_input(rating):
+    #映画の評価の入力値を検証する
      
-    if not title.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="映画タイトルを入力してください。"
-        )
-
-    if not director.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="監督名を入力してください。"
-        )
-
-    if not 1888 <= year <= 2100:
-        raise HTTPException(
-            status_code=400,
-            detail="公開年は1888〜2100の範囲で入力してください。"
-        )
-
     if not 1 <= rating <= 5:
         raise HTTPException(
             status_code=400,
@@ -115,32 +97,6 @@ def index(
     )
 
 
-# 映画登録画面
-@app.get("/add")
-def add_page(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="add.html",
-        context={}
-    )
-
-
-# 映画登録処理
-@app.post("/add")
-def add_movie(
-    title: str = Form(...),
-    director: str = Form(...),
-    genre: str = Form(...),
-    year: int = Form(...),
-    rating: int = Form(...)
-):
-    validate_movie_input(title, director, year, rating)
-    
-    database.add_movie(title, director, genre, year, rating)
-
-    return RedirectResponse(url="/", status_code=303)
-
-
 # 映画編集画面
 @app.get("/edit/{movie_id}")
 def edit_page(request: Request, movie_id: int):
@@ -176,7 +132,7 @@ def edit_movie(
     year: int = Form(...),
     rating: int = Form(...)
 ):
-    validate_movie_input(title, director, year, rating)
+    validate_rating_input(title, director, year, rating)
     
     database.update_movie(
         movie_id, 
