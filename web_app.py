@@ -100,19 +100,13 @@ def index(
 # 映画編集画面
 @app.get("/edit/{movie_id}")
 def edit_page(request: Request, movie_id: int):
-    movies = database.get_all_movies()
-
-    target_movie = None
-
-    for movie in movies:
-        if movie["id"] == movie_id:
-            target_movie = movie
-            break
+    
+    target_movie = database.get_movie_by_id(movie_id)
 
     if target_movie is None:
-        return RedirectResponse(
-            url="/",
-            status_code=303
+        raise HTTPException(
+            status_code=404,
+            detail="映画が見つかりません。"
         )
 
     return templates.TemplateResponse(
@@ -126,20 +120,24 @@ def edit_page(request: Request, movie_id: int):
 @app.post("/edit/{movie_id}")
 def edit_movie(
     movie_id: int,
-    title: str = Form(...),
-    director: str = Form(...),
-    genre: str = Form(...),
-    year: int = Form(...),
     rating: int = Form(...)
 ):
-    validate_rating_input(title, director, year, rating)
+    validate_rating_input(rating)
+
+    movie = database.get_movie_by_id(movie_id)
+
+    if movie is None:
+        raise HTTPException(
+            status_code=404,
+            detail="映画が見つかりませんでした。"
+        )
     
     database.update_movie(
         movie_id, 
-        title, 
-        director, 
-        genre, 
-        year, 
+        movie["title"], 
+        movie["director"], 
+        movie["genre"], 
+        movie["year"], 
         rating
     )
 

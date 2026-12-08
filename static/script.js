@@ -83,7 +83,7 @@ function displayMovies(movies) {
         editButton.type = "button";
 
         editButton.addEventListener("click", function() {
-            editMovie(movie);
+            window.location.href = `/edit/${movie.id}`;
         });
 
         // 削除ボタン
@@ -107,100 +107,6 @@ function displayMovies(movies) {
         movieList.appendChild(movieItem);
     });
 }
-
-
-// =====================================
-// 映画情報を編集フォームに表示する
-// =====================================
-
-function editMovie(movie) {
-
-    // 編集フォームを表示
-    document.getElementById("edit-section").style.display = "block";
-
-    // 映画IDを保存
-    document.getElementById("edit-id").value = movie.id;
-
-    // 現在の映画情報を入力欄に表示
-    document.getElementById("edit-title").value = movie.title;
-    document.getElementById("edit-director").value = movie.director;
-    document.getElementById("edit-genre").value = movie.genre;
-    document.getElementById("edit-year").value = movie.year;
-    document.getElementById("edit-rating").value = movie.rating;
-
-    // 編集フォームまで移動
-    document.getElementById("edit-section").scrollIntoView({
-        behavior: "smooth"
-    });
-}
-
-
-// =====================================
-// 映画情報の更新（PUT）
-// =====================================
-
-const editForm = document.getElementById("edit-form");
-
-editForm.addEventListener("submit", async function(event) {
-
-    // 通常のフォーム送信を防ぐ
-    event.preventDefault();
-
-    // 編集対象の映画IDを取得
-    const movieId = document.getElementById("edit-id").value;
-
-    // 編集後の映画情報を取得
-    const movieData = {
-        title: document.getElementById("edit-title").value.trim(),
-        director: document.getElementById("edit-director").value.trim(),
-        genre: document.getElementById("edit-genre").value.trim(),
-        year: Number(document.getElementById("edit-year").value),
-        rating: Number(document.getElementById("edit-rating").value)
-    };
-
-    try {
-        const response = await fetch(`/api/movies/${movieId}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(movieData)
-        });
-
-        if (!response.ok) {
-            throw new Error("映画情報の更新に失敗しました");
-        }
-
-        // 編集フォームをリセット
-        editForm.reset();
-
-        // 編集フォームを非表示
-        document.getElementById("edit-section").style.display = "none";
-
-        // 映画一覧を更新
-        await getMovies();
-
-        alert("映画情報を更新しました。");
-
-    } catch (error) {
-        console.error("エラーが発生しました：", error);
-        alert(error.message);
-    }
-});
-
-
-// =====================================
-// 編集のキャンセル
-// =====================================
-
-document.getElementById("cancel-edit").addEventListener("click", function() {
-
-    // 編集フォームを非表示
-    document.getElementById("edit-section").style.display = "none";
-
-    // 入力内容をリセット
-    editForm.reset();
-});
 
 
 // =====================================

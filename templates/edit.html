@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>映画情報の編集</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>映画情報の編集</h1>
+    </header>
+
+    <main>
+        <section>
+            <h2>映画情報</h2>
+
+            <form action="/edit/{{ movie.id }}" method="post">
+
+                <div>
+                    <label>タイトル</label>
+                    <p>{{ movie.title }}</p>
+                </div>
+
+                <div>
+                    <label>監督</label>
+                    <p>{{ movie.director }}</p>
+                </div>
+
+                <div>
+                    <label>ジャンル</label>
+                    <p>{{ movie.genre or "未設定" }}</p>
+                </div>
+
+                <div>
+                    <label>公開年</label>
+                    <p>{{ movie.year or "未設定" }}</p>
+                </div>
+
+                <div>
+                    <label for="rating">評価（1〜5）</label>
+                    <input
+                        type="number"
+                        id="rating"
+                        name="rating"
+                        value="{{ movie.rating }}"
+                        min="1"
+                        max="5"
+                        required
+                    >
+                </div>
+
+                <button type="submit">評価を更新する</button>
+                <button type="button" onclick="location.href='/'">
+                    キャンセル
+                </button>
+
+            </form>
+        </section>
+    </main>
+</body>
+</html>
